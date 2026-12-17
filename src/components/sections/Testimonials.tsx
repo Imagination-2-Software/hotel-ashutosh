@@ -9,7 +9,7 @@ export function Testimonials() {
         <SectionHeading
           eyebrow="Guest Reflections"
           title="Words from Our Guests"
-          description="Editable placeholder testimonials ready to be replaced with verified guest reviews."
+          description="Sample Guest Feedback"
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">

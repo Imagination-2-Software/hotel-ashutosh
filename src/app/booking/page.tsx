@@ -94,7 +94,7 @@ export default function BookingPage() {
                   >
                     {ROOMS_DATA.map((room) => (
                       <option key={room.id} value={room.id}>
-                        {room.name} ({room.pricePlaceholder})
+                        {room.name}
                       </option>
                     ))}
                   </select>

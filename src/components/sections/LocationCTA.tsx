@@ -23,7 +23,7 @@ export function LocationCTA({ onOpenBooking }: LocationCTAProps) {
         </p>
         <div className="inline-flex items-center justify-center gap-2 text-xs sm:text-sm text-wood-medium bg-beige/70 border border-sand px-4 py-2.5">
           <MapPin className="w-4 h-4 text-gold shrink-0" />
-          <span>{HOTEL_BRAND.addressPlaceholder}</span>
+          <span>{HOTEL_BRAND.location}</span>
         </div>
         <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
           <Button size="lg" onClick={onOpenBooking}>

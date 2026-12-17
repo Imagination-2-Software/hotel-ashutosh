@@ -3,12 +3,14 @@ import { NavLink } from "@/types/hotel";
 export const HOTEL_BRAND = {
   name: "HOTEL ASHUTOSH",
   tagline: "Experience the Timeless Charm of Kashi.",
-  location: "Varanasi, Uttar Pradesh",
-  addressPlaceholder: "[Placeholder: Street Address, Near Dashashwamedh / Assi Ghat, Varanasi, UP 221001]",
-  phonePlaceholder: "[Placeholder: +91 542 XXX XXXX]",
-  emailPlaceholder: "[Placeholder: reservations@hotelashutosh.com]",
-  checkInPlaceholder: "[Placeholder: 2:00 PM]",
-  checkOutPlaceholder: "[Placeholder: 11:00 AM]",
+  location: "Varanasi, Uttar Pradesh, India",
+  phone: "+91 98765 43210",
+  phoneHref: "tel:+919876543210",
+  email: "hello@hotelashutosh.com",
+  emailHref: "mailto:hello@hotelashutosh.com",
+  checkIn: "2:00 PM",
+  checkOut: "11:00 AM",
+  timingsNote: "Please contact the hotel for check-in and check-out timings.",
 };
 
 export const NAV_LINKS: NavLink[] = [

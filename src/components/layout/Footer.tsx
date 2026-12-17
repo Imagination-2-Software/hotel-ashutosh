@@ -47,15 +47,25 @@ export function Footer() {
             <ul className="space-y-3 text-sm text-wood-medium">
               <li className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-gold shrink-0 mt-1" />
-                <span>{HOTEL_BRAND.addressPlaceholder}</span>
+                <span>{HOTEL_BRAND.location}</span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-gold shrink-0" />
-                <span>{HOTEL_BRAND.phonePlaceholder}</span>
+                <a
+                  href={HOTEL_BRAND.phoneHref}
+                  className="hover:text-gold transition-colors"
+                >
+                  {HOTEL_BRAND.phone}
+                </a>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-gold shrink-0" />
-                <span>{HOTEL_BRAND.emailPlaceholder}</span>
+                <a
+                  href={HOTEL_BRAND.emailHref}
+                  className="hover:text-gold transition-colors"
+                >
+                  {HOTEL_BRAND.email}
+                </a>
               </li>
             </ul>
           </div>
@@ -67,11 +77,11 @@ export function Footer() {
             <ul className="space-y-3 text-sm text-wood-medium">
               <li className="flex items-center gap-3">
                 <Clock className="w-4 h-4 text-gold shrink-0" />
-                <span>Check-In: {HOTEL_BRAND.checkInPlaceholder}</span>
+                <span>Check-In: {HOTEL_BRAND.checkIn}</span>
               </li>
               <li className="flex items-center gap-3">
                 <Clock className="w-4 h-4 text-gold shrink-0" />
-                <span>Check-Out: {HOTEL_BRAND.checkOutPlaceholder}</span>
+                <span>Check-Out: {HOTEL_BRAND.checkOut}</span>
               </li>
             </ul>
           </div>

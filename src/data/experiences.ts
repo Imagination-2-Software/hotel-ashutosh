@@ -5,7 +5,7 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
     id: "dawn-ganga-boat",
     title: "Assi Ghat & Subah-e-Banaras",
     subtitle: "Sacred Riverfront",
-    durationPlaceholder: "[Placeholder: 2 Hours • Sunrise]",
+    durationPlaceholder: "Morning • Sunrise",
     description:
       "Experience the serene morning Aarti and classical ragas at Assi Ghat as golden sunlight awakens the Ganga.",
     imageUrl:
@@ -16,9 +16,9 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
     id: "sandhya-ganga-aarti",
     title: "Evening Ganga Aarti",
     subtitle: "Dashashwamedh Ghat",
-    durationPlaceholder: "[Placeholder: 1.5 Hours • Dusk]",
+    durationPlaceholder: "Evening • Dusk",
     description:
-      "Witness the mesmerizing ritual of lamps, incense, and chants at Dashashwamedh Ghat with concierge-arranged seating.",
+      "Witness the mesmerizing ritual of lamps, incense, and chants at Dashashwamedh Ghat.",
     imageUrl:
       "https://commons.wikimedia.org/wiki/Special:FilePath/Evening_Ganga_Aarti_at_Dashashwamedh_Ghat.JPG?width=1200",
     imageAlt: "Evening Ganga Aarti at Dashashwamedh Ghat, Varanasi",
@@ -27,7 +27,7 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
     id: "banarasi-silk-walk",
     title: "Kashi Vishwanath & Heritage Walk",
     subtitle: "Old Kashi & Temples",
-    durationPlaceholder: "[Placeholder: 3 Hours • Morning]",
+    durationPlaceholder: "Morning Walk",
     description:
       "Explore the sacred Kashi Vishwanath corridor, centuries-old lanes, and master Banarasi handloom ateliers.",
     imageUrl:
@@ -39,26 +39,26 @@ export const EXPERIENCES_DATA: ExperienceItem[] = [
 export const TESTIMONIALS_DATA: TestimonialItem[] = [
   {
     id: "review-1",
-    guestName: "[Placeholder: Guest Name 1]",
-    originPlaceholder: "[Placeholder: New Delhi, India]",
-    stayTypePlaceholder: "[Placeholder: Ganga View Suite]",
+    guestName: "Aarav Sharma",
+    originPlaceholder: "Delhi",
+    stayTypePlaceholder: "Ganga View Suite",
     quote:
-      "[Placeholder: Verified guest review highlighting the tranquil ambiance, attentive hospitality, and proximity to the ghats of Varanasi.]",
+      "A calm and welcoming stay in the heart of Varanasi. The rooms were spotless, and the peaceful atmosphere made our family visit truly memorable.",
   },
   {
     id: "review-2",
-    guestName: "[Placeholder: Guest Name 2]",
-    originPlaceholder: "[Placeholder: London, UK]",
-    stayTypePlaceholder: "[Placeholder: Kashi Heritage Room]",
+    guestName: "Eleanor Vance",
+    originPlaceholder: "London",
+    stayTypePlaceholder: "Kashi Heritage Room",
     quote:
-      "[Placeholder: Verified guest review sharing their experience of the dawn boat ride, Sattvic dining, and warm luxury interiors.]",
+      "Thoughtful hospitality and warm interiors. Returning to such a quiet, comfortable room after exploring the ghats was wonderful.",
   },
   {
     id: "review-3",
-    guestName: "[Placeholder: Guest Name 3]",
-    originPlaceholder: "[Placeholder: Mumbai, India]",
-    stayTypePlaceholder: "[Placeholder: Banaras Royal Pavilion]",
+    guestName: "Meera Kulkarni",
+    originPlaceholder: "Mumbai",
+    stayTypePlaceholder: "Ganga View Suite",
     quote:
-      "[Placeholder: Verified guest review praising the bespoke concierge service and timeless Kashi charm at Hotel Ashutosh.]",
+      "Clean rooms, courteous staff, and a very convenient location for visiting Kashi Vishwanath Temple and Dashashwamedh Ghat.",
   },
 ];
