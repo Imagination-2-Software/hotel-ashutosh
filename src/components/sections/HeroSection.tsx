@@ -99,7 +99,7 @@ export function HeroSection() {
   return (
     <section
       ref={containerRef}
-      className="relative min-h-[calc(100svh+4rem)] sm:min-h-[calc(100svh+5rem)] md:min-h-[calc(100svh+116px)] lg:min-h-[calc(100svh+160px)] -mt-16 sm:-mt-20 md:-mt-[116px] lg:-mt-[160px] flex items-center justify-center overflow-hidden bg-ivory"
+      className="relative min-h-[calc(100svh+4rem)] sm:min-h-[calc(100svh+5rem)] md:min-h-[calc(100svh+124px)] -mt-16 sm:-mt-20 md:-mt-[124px] flex items-center justify-center overflow-hidden bg-ivory"
     >
       <div ref={bgRef} className="absolute inset-0 will-change-transform">
         <Image
@@ -123,7 +123,7 @@ export function HeroSection() {
           EXPERIENCE
         </p>
 
-        <h1 className="hero-reveal font-serif text-4xl sm:text-6xl lg:text-7xl font-medium tracking-wide text-ivory leading-[1.15]">
+        <h1 className="hero-reveal font-serif text-[clamp(1.85rem,6vw,4.5rem)] font-medium tracking-wide text-ivory leading-[1.15]">
           <span
             ref={phraseRef}
             className={`inline-block ${ROTATING_PHRASES[phraseIndex].colorClass}`}
