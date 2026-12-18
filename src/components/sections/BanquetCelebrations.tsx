@@ -68,7 +68,7 @@ export function BanquetCelebrations() {
           </div>
 
           <div className="lg:col-span-7 order-1 lg:order-2 ghat-reveal">
-            <div className="relative aspect-[16/10] overflow-hidden border border-sand">
+            <div className="relative aspect-16/10 overflow-hidden border border-sand">
               <Image
                 src="https://commons.wikimedia.org/wiki/Special:FilePath/Evening_Ganga_Aarti_at_Dashashwamedh_Ghat.JPG?width=1400"
                 alt="Dashashwamedh Ghat and Evening Ganga Aarti in Varanasi"

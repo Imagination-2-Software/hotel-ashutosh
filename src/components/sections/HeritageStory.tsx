@@ -49,7 +49,7 @@ export function HeritageStory() {
           {HOTEL_BRAND.name}
         </h2>
         <div
-          className="welcome-item w-16 h-[1px] bg-gold mx-auto my-2"
+          className="welcome-item w-16 h-px bg-gold mx-auto my-2"
           aria-hidden="true"
         />
         <p className="welcome-item font-serif italic text-xl sm:text-2xl text-wood-medium">

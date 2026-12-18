@@ -114,7 +114,7 @@ export function HeroSection() {
 
       {/* Subtle dark gradient for readability */}
       <div
-        className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/25 to-black/45 pointer-events-none"
+        className="absolute inset-0 bg-linear-to-b from-black/30 via-black/25 to-black/45 pointer-events-none"
         aria-hidden="true"
       />
 

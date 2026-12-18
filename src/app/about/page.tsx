@@ -95,7 +95,7 @@ export default function AboutPage() {
               A Thoughtful Stay in the Heart of Varanasi
             </h1>
             <div
-              className="w-16 h-[1px] bg-gold mx-auto"
+              className="w-16 h-px bg-gold mx-auto"
               aria-hidden="true"
             />
             <p className="text-base sm:text-lg text-wood-medium leading-relaxed">
@@ -114,7 +114,7 @@ export default function AboutPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
               <div className="lg:col-span-6 about-reveal">
-                <div className="relative aspect-[16/11] overflow-hidden border border-sand">
+                <div className="relative aspect-16/11 overflow-hidden border border-sand">
                   <Image
                     src="/images/about-hotel-room.jpg"
                     alt="Clean, warmly lit hotel bedroom at Hotel Ashutosh"

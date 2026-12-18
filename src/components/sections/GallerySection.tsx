@@ -16,7 +16,7 @@ export function GallerySection() {
           {HOTEL_IMAGES.gallery.map((photo) => (
             <figure
               key={photo.id}
-              className="group relative aspect-[4/3] overflow-hidden border border-sand bg-beige"
+              className="group relative aspect-4/3 overflow-hidden border border-sand bg-beige"
             >
               <Image
                 src={photo.src}
@@ -25,7 +25,7 @@ export function GallerySection() {
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-wood-dark/85 to-transparent p-4">
+              <figcaption className="absolute inset-x-0 bottom-0 bg-linear-to-t from-wood-dark/85 to-transparent p-4">
                 <span className="text-xs uppercase tracking-[0.2em] text-ivory font-medium">
                   {photo.label}
                 </span>

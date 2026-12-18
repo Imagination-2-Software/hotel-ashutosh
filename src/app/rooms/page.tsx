@@ -28,7 +28,7 @@ export default function RoomsPage() {
                 key={room.id}
                 className="bg-surface border border-sand flex flex-col"
               >
-                <div className="relative aspect-[16/10] overflow-hidden">
+                <div className="relative aspect-16/10 overflow-hidden">
                   <Image
                     src={room.imageUrl}
                     alt={room.imageAlt}

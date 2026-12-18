@@ -15,17 +15,61 @@ export function BookingInquiryModal({
   isOpen,
   onClose,
 }: BookingInquiryModalProps) {
+  const [fullName, setFullName] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [preferredSuite, setPreferredSuite] = useState(
+    ROOMS_DATA[0]?.name ?? ""
+  );
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    if (isSubmitting) return;
+
+    setError(null);
+    setIsSubmitting(true);
+
+    try {
+      const res = await fetch("/api/enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          full_name: fullName,
+          phone_number: phoneNumber,
+          preferred_suite: preferredSuite,
+          check_in: checkIn,
+          check_out: checkOut,
+        }),
+      });
+
+      const data = await res.json();
+      console.info("[BookingInquiryModal] POST /api/enquiries status:", res.status);
+      if (!res.ok) {
+        setError(data.error ?? "Unable to submit your enquiry.");
+        return;
+      }
+
+      setSubmitted(true);
+      setFullName("");
+      setPhoneNumber("");
+      setCheckIn("");
+      setCheckOut("");
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleClose = () => {
     setSubmitted(false);
+    setError(null);
     onClose();
   };
 
@@ -53,11 +97,11 @@ export function BookingInquiryModal({
               id="booking-modal-title"
               className="font-serif text-3xl font-medium text-wood-dark"
             >
-              Inquiry Received
+              Enquiry Received
             </h3>
             <p className="text-sm text-wood-medium leading-relaxed">
-              Thank you for your interest in {HOTEL_BRAND.name}. This is a
-              frontend UI preview — no backend reservation has been submitted.
+              Thank you for contacting {HOTEL_BRAND.name}. Our team has received
+              your reservation enquiry and will reach out to you shortly.
             </p>
             <div className="pt-2">
               <Button onClick={handleClose}>Return to Page</Button>
@@ -77,6 +121,15 @@ export function BookingInquiryModal({
               </h3>
             </div>
 
+            {error && (
+              <div
+                role="alert"
+                className="p-3 bg-red-50 border border-red-200 text-red-800 text-sm"
+              >
+                {error}
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <label
@@ -89,6 +142,8 @@ export function BookingInquiryModal({
                   id="modal-name"
                   type="text"
                   required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
                   placeholder="Your name"
                   className="w-full bg-surface border border-sand px-3 py-2.5 text-sm text-wood-dark focus:outline-none focus:border-gold"
                 />
@@ -104,6 +159,8 @@ export function BookingInquiryModal({
                   id="modal-phone"
                   type="tel"
                   required
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
                   placeholder="+91 98XXX XXXXX"
                   className="w-full bg-surface border border-sand px-3 py-2.5 text-sm text-wood-dark focus:outline-none focus:border-gold"
                 />
@@ -119,10 +176,12 @@ export function BookingInquiryModal({
               </label>
               <select
                 id="modal-room"
+                value={preferredSuite}
+                onChange={(e) => setPreferredSuite(e.target.value)}
                 className="w-full bg-surface border border-sand px-3 py-2.5 text-sm text-wood-dark focus:outline-none focus:border-gold"
               >
                 {ROOMS_DATA.map((room) => (
-                  <option key={room.id} value={room.id}>
+                  <option key={room.id} value={room.name}>
                     {room.name}
                   </option>
                 ))}
@@ -141,6 +200,8 @@ export function BookingInquiryModal({
                   id="modal-checkin"
                   type="date"
                   required
+                  value={checkIn}
+                  onChange={(e) => setCheckIn(e.target.value)}
                   className="w-full bg-surface border border-sand px-3 py-2.5 text-sm text-wood-dark focus:outline-none focus:border-gold"
                 />
               </div>
@@ -155,13 +216,20 @@ export function BookingInquiryModal({
                   id="modal-checkout"
                   type="date"
                   required
+                  value={checkOut}
+                  onChange={(e) => setCheckOut(e.target.value)}
                   className="w-full bg-surface border border-sand px-3 py-2.5 text-sm text-wood-dark focus:outline-none focus:border-gold"
                 />
               </div>
             </div>
 
-            <Button type="submit" size="md" className="w-full">
-              Submit Inquiry
+            <Button
+              type="submit"
+              size="md"
+              className="w-full"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Submitting..." : "Submit Inquiry"}
             </Button>
           </form>
         )}

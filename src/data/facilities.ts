@@ -3,15 +3,13 @@ export interface FacilityCandidate {
   name: string;
   iconName:
     | "clock"
-    | "car"
-    | "arrowUpDown"
+    | "compass"
+    | "flame"
     | "cctv"
     | "wifi"
     | "tv"
     | "wind"
-    | "bell"
-    | "utensils"
-    | "snowflake";
+    | "bell";
 }
 
 // Candidate amenities for Hotel Ashutosh (8 items for 4x2 desktop grid).
@@ -19,10 +17,10 @@ export interface FacilityCandidate {
 export const FACILITIES_DATA: FacilityCandidate[] = [
   { id: "wifi", name: "Free Wi-Fi", iconName: "wifi" },
   { id: "checkin", name: "24/7 Check-in", iconName: "clock" },
-  { id: "parking", name: "Parking", iconName: "car" },
+  { id: "geyser", name: "Geyser", iconName: "flame" },
   { id: "ac", name: "Air Conditioning", iconName: "wind" },
   { id: "room-service", name: "Room Service", iconName: "bell" },
   { id: "tv", name: "LED TV", iconName: "tv" },
-  { id: "lift", name: "Lift", iconName: "arrowUpDown" },
+  { id: "travel", name: "Travel Consultancy", iconName: "compass" },
   { id: "cctv", name: "CCTV", iconName: "cctv" },
 ];

@@ -16,6 +16,7 @@ export const HOTEL_BRAND = {
 export const NAV_LINKS: NavLink[] = [
   { label: "About Us", href: "/about" },
   { label: "Rooms", href: "/rooms" },
+  { label: "Nearby Places", href: "/nearby-places" },
   { label: "Gallery", href: "/gallery" },
   { label: "Contact Us", href: "/contact" },
 ];

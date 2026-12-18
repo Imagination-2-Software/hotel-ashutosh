@@ -6,15 +6,13 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import {
   Clock,
-  Car,
-  ArrowUpDown,
+  Compass,
+  Flame,
   Cctv,
   Wifi,
   Tv,
   Wind,
   Bell,
-  Utensils,
-  Snowflake,
 } from "lucide-react";
 import { FACILITIES_DATA, FacilityCandidate } from "@/data/facilities";
 
@@ -22,15 +20,13 @@ gsap.registerPlugin(ScrollTrigger);
 
 const ICON_MAP: Record<FacilityCandidate["iconName"], React.ElementType> = {
   clock: Clock,
-  car: Car,
-  arrowUpDown: ArrowUpDown,
+  compass: Compass,
+  flame: Flame,
   cctv: Cctv,
   wifi: Wifi,
   tv: Tv,
   wind: Wind,
   bell: Bell,
-  utensils: Utensils,
-  snowflake: Snowflake,
 };
 
 export function HotelAmenities() {
@@ -78,7 +74,7 @@ export function HotelAmenities() {
       ref={sectionRef}
       className="py-20 md:py-28 bg-ivory px-4 sm:px-6 lg:px-8"
     >
-      <div className="amenities-panel max-w-5xl mx-auto bg-[#F5F2ED] rounded-[24px] px-6 py-14 sm:px-14 sm:py-20">
+      <div className="amenities-panel max-w-5xl mx-auto bg-[#F5F2ED] rounded-3xl px-6 py-14 sm:px-14 sm:py-20">
         <h2 className="text-center text-xs uppercase tracking-[0.35em] text-[#8B7058] font-medium mb-14 sm:mb-16">
           AMENITIES
         </h2>

@@ -32,7 +32,7 @@ export function RoomsShowcase() {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="relative aspect-[16/10] overflow-hidden border border-sand">
+            <div className="relative aspect-16/10 overflow-hidden border border-sand">
               <Image
                 src={featuredRoom.imageUrl}
                 alt={featuredRoom.imageAlt}

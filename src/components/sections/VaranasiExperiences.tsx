@@ -22,7 +22,7 @@ export function VaranasiExperiences() {
               key={exp.id}
               className="border border-sand bg-surface flex flex-col overflow-hidden"
             >
-              <div className="relative aspect-[4/3] overflow-hidden">
+              <div className="relative aspect-4/3 overflow-hidden">
                 <Image
                   src={exp.imageUrl}
                   alt={exp.imageAlt}

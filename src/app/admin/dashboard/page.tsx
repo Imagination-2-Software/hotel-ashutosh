@@ -1,0 +1,483 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Search,
+  Phone,
+  LogOut,
+  X,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import {
+  ENQUIRY_STATUSES,
+  EnquiryRecord,
+  EnquiryStatus,
+} from "@/lib/validators/enquiry";
+import { Logo } from "@/components/ui/Logo";
+import { Button } from "@/components/ui/Button";
+
+interface DashboardStats {
+  total: number;
+  NEW: number;
+  CONTACTED: number;
+  CONFIRMED: number;
+  CLOSED: number;
+}
+
+const STATUS_STYLE: Record<EnquiryStatus, string> = {
+  NEW: "bg-gold/15 text-gold border-gold/30",
+  CONTACTED: "bg-beige text-wood-dark border-sand",
+  CONFIRMED: "bg-wood-dark text-ivory border-wood-dark",
+  CLOSED: "bg-ivory text-wood-medium border-sand",
+};
+
+export default function AdminDashboardPage() {
+  const router = useRouter();
+  const [enquiries, setEnquiries] = useState<EnquiryRecord[]>([]);
+  const [stats, setStats] = useState<DashboardStats>({
+    total: 0,
+    NEW: 0,
+    CONTACTED: 0,
+    CONFIRMED: 0,
+    CLOSED: 0,
+  });
+  const [totalCount, setTotalCount] = useState(0);
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [dateFilter, setDateFilter] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [selectedEnquiry, setSelectedEnquiry] = useState<EnquiryRecord | null>(
+    null
+  );
+  const [notesDraft, setNotesDraft] = useState("");
+  const [statusDraft, setStatusDraft] = useState<EnquiryStatus>("NEW");
+  const [saving, setSaving] = useState(false);
+
+  const fetchEnquiries = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const params = new URLSearchParams({
+        page: String(page),
+        status: statusFilter,
+      });
+      if (search.trim()) params.set("search", search.trim());
+      if (dateFilter) params.set("date", dateFilter);
+
+      const res = await fetch(`/api/admin/enquiries?${params.toString()}`);
+      if (res.status === 401) {
+        router.push("/admin/login");
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error ?? "Failed to load enquiries.");
+        return;
+      }
+      setEnquiries(data.enquiries ?? []);
+      setTotalCount(data.totalCount ?? 0);
+      if (data.stats) setStats(data.stats);
+    } catch {
+      setError("Network error while loading enquiries.");
+    } finally {
+      setLoading(false);
+    }
+  }, [page, search, statusFilter, dateFilter, router]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void fetchEnquiries();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [fetchEnquiries]);
+
+  const handleLogout = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push("/admin/login");
+  };
+
+  const openDetails = (item: EnquiryRecord) => {
+    setSelectedEnquiry(item);
+    setStatusDraft(item.status);
+    setNotesDraft(item.admin_notes ?? "");
+  };
+
+  const handleSaveDetails = async () => {
+    if (!selectedEnquiry || saving) return;
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/admin/enquiries/${selectedEnquiry.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          status: statusDraft,
+          admin_notes: notesDraft,
+        }),
+      });
+      if (res.ok) {
+        setSelectedEnquiry(null);
+        await fetchEnquiries();
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!window.confirm("Delete this enquiry permanently?")) return;
+    const res = await fetch(`/api/admin/enquiries/${id}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setSelectedEnquiry(null);
+      await fetchEnquiries();
+    }
+  };
+
+  const totalPages = Math.max(1, Math.ceil(totalCount / 10));
+
+  return (
+    <div className="min-h-screen bg-ivory text-wood-dark">
+      {/* Top Header */}
+      <header className="bg-surface border-b border-sand px-4 sm:px-8 h-16 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Logo variant="full" />
+          <span className="hidden sm:inline-block h-5 w-px bg-sand" />
+          <span className="hidden sm:inline-block text-xs uppercase tracking-[0.22em] text-wood-medium font-medium">
+            Admin Dashboard
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-medium text-wood-medium hover:text-gold transition-colors cursor-pointer"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>Logout</span>
+        </button>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        {/* Heading & Compact Summary Line */}
+        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 border-b border-sand pb-4">
+          <h1 className="font-serif text-3xl sm:text-4xl font-medium text-wood-dark">
+            Enquiries
+          </h1>
+          <p className="text-sm text-wood-medium">
+            {stats.total} total &middot; {stats.NEW} new
+          </p>
+        </div>
+
+        {/* Search & Filters */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="relative lg:col-span-2">
+            <Search className="w-4 h-4 text-wood-medium absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setPage(1);
+                setSearch(e.target.value);
+              }}
+              placeholder="Search by guest name or phone..."
+              className="w-full bg-surface border border-sand pl-9 pr-3 py-2 text-sm text-wood-dark focus:outline-none focus:border-gold"
+            />
+          </div>
+
+          <select
+            aria-label="Filter by status"
+            value={statusFilter}
+            onChange={(e) => {
+              setPage(1);
+              setStatusFilter(e.target.value);
+            }}
+            className="bg-surface border border-sand px-3 py-2 text-sm text-wood-dark focus:outline-none focus:border-gold"
+          >
+            <option value="ALL">All Statuses</option>
+            {ENQUIRY_STATUSES.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+
+          <input
+            type="date"
+            aria-label="Filter by date"
+            value={dateFilter}
+            onChange={(e) => {
+              setPage(1);
+              setDateFilter(e.target.value);
+            }}
+            className="bg-surface border border-sand px-3 py-2 text-sm text-wood-dark focus:outline-none focus:border-gold"
+          />
+        </div>
+
+        {error && (
+          <div
+            role="alert"
+            className="p-3 bg-beige border border-sand text-wood-dark text-sm"
+          >
+            {error}
+          </div>
+        )}
+
+        {/* Enquiry Data Table */}
+        <div className="bg-surface border border-sand overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[780px]">
+            <thead>
+              <tr className="border-b border-sand bg-beige/40 text-[11px] uppercase tracking-widest text-wood-medium">
+                <th className="py-3 px-4 font-semibold">Guest Name</th>
+                <th className="py-3 px-4 font-semibold">Phone</th>
+                <th className="py-3 px-4 font-semibold">Preferred Suite</th>
+                <th className="py-3 px-4 font-semibold">Check-in</th>
+                <th className="py-3 px-4 font-semibold">Check-out</th>
+                <th className="py-3 px-4 font-semibold">Enquiry Date</th>
+                <th className="py-3 px-4 font-semibold">Status</th>
+                <th className="py-3 px-4 font-semibold text-right">
+                  View Details
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-sand text-sm">
+              {loading ? (
+                <tr>
+                  <td
+                    colSpan={8}
+                    className="py-10 text-center text-wood-medium"
+                  >
+                    Loading enquiries...
+                  </td>
+                </tr>
+              ) : enquiries.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={8}
+                    className="py-10 text-center text-wood-medium"
+                  >
+                    No enquiries found.
+                  </td>
+                </tr>
+              ) : (
+                enquiries.map((item) => (
+                  <tr key={item.id} className="hover:bg-ivory/60">
+                    <td className="py-3 px-4 font-medium text-wood-dark">
+                      {item.full_name}
+                    </td>
+                    <td className="py-3 px-4">
+                      <a
+                        href={`tel:${item.phone_number}`}
+                        className="inline-flex items-center gap-1.5 text-gold hover:underline"
+                      >
+                        <Phone className="w-3.5 h-3.5" />
+                        <span>{item.phone_number}</span>
+                      </a>
+                    </td>
+                    <td className="py-3 px-4 text-wood-medium">
+                      {item.preferred_suite}
+                    </td>
+                    <td className="py-3 px-4 text-wood-medium">
+                      {item.check_in}
+                    </td>
+                    <td className="py-3 px-4 text-wood-medium">
+                      {item.check_out}
+                    </td>
+                    <td className="py-3 px-4 text-wood-medium">
+                      {new Date(item.created_at).toLocaleDateString("en-IN")}
+                    </td>
+                    <td className="py-3 px-4">
+                      <span
+                        className={`inline-block text-[11px] uppercase tracking-wider font-medium px-2.5 py-0.5 border ${
+                          STATUS_STYLE[item.status]
+                        }`}
+                      >
+                        {item.status}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <button
+                        type="button"
+                        onClick={() => openDetails(item)}
+                        className="text-xs uppercase tracking-widest text-gold hover:text-gold-hover font-medium cursor-pointer"
+                      >
+                        View
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Pagination */}
+        <div className="flex items-center justify-between text-xs text-wood-medium">
+          <span>
+            Page {page} of {totalPages}
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="p-2 border border-sand bg-surface disabled:opacity-40 cursor-pointer"
+              aria-label="Previous page"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="p-2 border border-sand bg-surface disabled:opacity-40 cursor-pointer"
+              aria-label="Next page"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </main>
+
+      {/* Clean Side Panel for Enquiry Details */}
+      {selectedEnquiry && (
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-wood-dark/40"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="bg-ivory border-l border-sand w-full max-w-md h-full p-6 sm:p-8 flex flex-col justify-between overflow-y-auto shadow-lg">
+            <div className="space-y-6">
+              <div className="flex items-start justify-between border-b border-sand pb-4">
+                <div>
+                  <p className="text-[11px] uppercase tracking-[0.25em] text-gold font-semibold">
+                    Enquiry Details
+                  </p>
+                  <h2 className="font-serif text-2xl font-medium text-wood-dark mt-1">
+                    {selectedEnquiry.full_name}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedEnquiry(null)}
+                  aria-label="Close details"
+                  className="p-1.5 text-wood-medium hover:text-wood-dark cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <dl className="space-y-3 text-sm bg-surface border border-sand p-4">
+                <div className="flex justify-between gap-4">
+                  <dt className="text-wood-medium">Phone</dt>
+                  <dd>
+                    <a
+                      href={`tel:${selectedEnquiry.phone_number}`}
+                      className="text-gold font-medium hover:underline"
+                    >
+                      {selectedEnquiry.phone_number}
+                    </a>
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-wood-medium">Preferred Suite</dt>
+                  <dd className="text-wood-dark font-medium">
+                    {selectedEnquiry.preferred_suite}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-wood-medium">Check-in</dt>
+                  <dd>{selectedEnquiry.check_in}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-wood-medium">Check-out</dt>
+                  <dd>{selectedEnquiry.check_out}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
+                  <dt className="text-wood-medium">Enquiry Date</dt>
+                  <dd>
+                    {new Date(selectedEnquiry.created_at).toLocaleDateString(
+                      "en-IN"
+                    )}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="detail-status"
+                  className="text-xs uppercase tracking-widest text-wood-medium font-semibold"
+                >
+                  Status
+                </label>
+                <select
+                  id="detail-status"
+                  value={statusDraft}
+                  onChange={(e) =>
+                    setStatusDraft(e.target.value as EnquiryStatus)
+                  }
+                  className="w-full bg-surface border border-sand px-3 py-2 text-sm text-wood-dark focus:outline-none focus:border-gold"
+                >
+                  {ENQUIRY_STATUSES.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="detail-notes"
+                  className="text-xs uppercase tracking-widest text-wood-medium font-semibold"
+                >
+                  Admin Notes
+                </label>
+                <textarea
+                  id="detail-notes"
+                  rows={4}
+                  value={notesDraft}
+                  onChange={(e) => setNotesDraft(e.target.value)}
+                  placeholder="Add internal notes..."
+                  className="w-full bg-surface border border-sand px-3 py-2 text-sm text-wood-dark focus:outline-none focus:border-gold"
+                />
+              </div>
+            </div>
+
+            <div className="pt-6 border-t border-sand flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => handleDelete(selectedEnquiry.id)}
+                className="text-xs uppercase tracking-widest text-wood-medium hover:text-wood-dark cursor-pointer"
+              >
+                Delete
+              </button>
+              <div className="flex items-center gap-3">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSelectedEnquiry(null)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={handleSaveDetails}
+                  disabled={saving}
+                >
+                  {saving ? "Saving..." : "Save"}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

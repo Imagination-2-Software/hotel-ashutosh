@@ -45,7 +45,7 @@ export function DiningPreview() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           <div className="lg:col-span-7 order-1 kashi-temple-reveal">
-            <div className="relative aspect-[16/10] overflow-hidden border border-sand">
+            <div className="relative aspect-16/10 overflow-hidden border border-sand">
               <Image
                 src="/images/kashi-vishwanath-temple.jpg"
                 alt="Shri Kashi Vishwanath Temple golden shikhara and architecture in Varanasi"
