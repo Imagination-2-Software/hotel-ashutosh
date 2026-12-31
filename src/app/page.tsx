@@ -30,7 +30,7 @@ export default function Home() {
         <BanquetCelebrations />
         <HotelAmenities />
         <VaranasiExperiences />
-        <GallerySection />
+        <GallerySection mode="home" />
         <Testimonials />
         <LocationCTA onOpenBooking={() => setBookingOpen(true)} />
       </main>
