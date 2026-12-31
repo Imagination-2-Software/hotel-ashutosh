@@ -3,9 +3,10 @@ import { RoomItem } from "@/types/hotel";
 export const ROOMS_DATA: RoomItem[] = [
   {
     id: "kashi-heritage-room",
-    name: "Kashi Heritage Room",
-    category: "Signature Room",
-    tagline: "Warm timber accents and serene courtyard views.",
+    name: "Classic Room",
+    category: "CLASSIC ROOM",
+    tagline:
+      "A comfortable retreat featuring elegant interiors, soft ambient lighting, and cozy bedding.",
     pricePlaceholder: "Available on inquiry",
     sizePlaceholder: "Signature",
     occupancyPlaceholder: "2 Guests",
@@ -14,15 +15,15 @@ export const ROOMS_DATA: RoomItem[] = [
       "Serene Courtyard View",
       "Thoughtful Comforts",
     ],
-    imageUrl:
-      "https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1200&q=80",
-    imageAlt: "Warm luxury hotel room with timber accents and soft lighting",
+    imageUrl: "/images/ashutosh-room.webp",
+    imageAlt: "Elegant bedroom at Hotel Ashutosh",
   },
   {
     id: "ganga-view-suite",
-    name: "Ganga View Suite",
-    category: "Luxury Suite",
-    tagline: "Expansive living space overlooking the sacred riverfront.",
+    name: "Deluxe Room",
+    category: "DELUXE ROOM",
+    tagline:
+      "Experience refined comfort with elegant interiors, warm ambient lighting, and plush bedding.",
     pricePlaceholder: "Available on inquiry",
     sizePlaceholder: "Suite",
     occupancyPlaceholder: "2–3 Guests",
@@ -31,8 +32,7 @@ export const ROOMS_DATA: RoomItem[] = [
       "Warm Ivory & Gold Interiors",
       "Attentive Guest Care",
     ],
-    imageUrl:
-      "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=80",
-    imageAlt: "Spacious luxury suite with warm beige tones and antique gold details",
+    imageUrl: "/images/ashutosh-deluxe-room.webp",
+    imageAlt: "Deluxe Room at Hotel Ashutosh",
   },
 ];

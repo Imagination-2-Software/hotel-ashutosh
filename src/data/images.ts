@@ -18,15 +18,15 @@ export const HOTEL_IMAGES = {
   gallery: [
     {
       id: "gal-1",
-      src: "https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1000&q=80",
-      alt: "Warm luxury guest suite interior",
-      label: "Signature Suites",
+      src: "/images/ashutosh-room.webp",
+      alt: "Classic Room at Hotel Ashutosh",
+      label: "Classic Room",
     },
     {
       id: "gal-2",
-      src: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1000&q=80",
-      alt: "Fine dining room with warm ambient lighting",
-      label: "Courtyard Dining",
+      src: "/images/ashutosh-interiors.webp",
+      alt: "Elegant corridor interiors at Hotel Ashutosh",
+      label: "Elegant Interiors",
     },
     {
       id: "gal-3",
@@ -36,9 +36,9 @@ export const HOTEL_IMAGES = {
     },
     {
       id: "gal-4",
-      src: "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80",
-      alt: "Refined bedroom with warm beige and gold tones",
-      label: "Restful Comfort",
+      src: "/images/ashutosh-deluxe-room.webp",
+      alt: "Deluxe Room at Hotel Ashutosh",
+      label: "Deluxe Room",
     },
     {
       id: "gal-5",
@@ -48,9 +48,9 @@ export const HOTEL_IMAGES = {
     },
     {
       id: "gal-6",
-      src: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80",
-      alt: "Spacious pavilion suite with natural wood",
-      label: "Royal Pavilion",
+      src: "/images/ashutosh-heritage-balcony.webp",
+      alt: "Heritage balcony with wooden window and potted plant at Hotel Ashutosh",
+      label: "Heritage Balcony",
     },
   ],
   storytelling: [

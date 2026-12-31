@@ -34,7 +34,7 @@ export default function RoomsPage() {
                     alt={room.imageAlt}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover"
+                    className="object-cover object-center"
                   />
                 </div>
                 <div className="p-6 space-y-4 flex-1 flex flex-col justify-between">
