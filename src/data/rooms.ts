@@ -3,6 +3,7 @@ import { RoomItem } from "@/types/hotel";
 export const ROOMS_DATA: RoomItem[] = [
   {
     id: "kashi-heritage-room",
+    slug: "classic-room",
     name: "Classic Room",
     category: "CLASSIC ROOM",
     tagline:
@@ -11,15 +12,30 @@ export const ROOMS_DATA: RoomItem[] = [
     sizePlaceholder: "Signature",
     occupancyPlaceholder: "2 Guests",
     amenities: [
-      "Handcrafted Timber Furnishings",
-      "Serene Courtyard View",
-      "Thoughtful Comforts",
+      "Free Wi-Fi",
+      "Wardrobe (Almirah)",
+      "Dressing Mirror",
+      "Geyser",
+      "Air Conditioning",
+      "Room Service",
+      "Double Bed",
     ],
     imageUrl: "/images/ashutosh-room.webp",
     imageAlt: "Elegant bedroom at Hotel Ashutosh",
+    galleryImages: [
+      {
+        src: "/images/ashutosh-room.webp",
+        alt: "Classic Room bedroom at Hotel Ashutosh",
+      },
+      {
+        src: "/images/ashutosh-classic-room-3.webp",
+        alt: "Classic Room ambient lighting and attached bath entrance at Hotel Ashutosh",
+      },
+    ],
   },
   {
     id: "ganga-view-suite",
+    slug: "deluxe-room",
     name: "Deluxe Room",
     category: "DELUXE ROOM",
     tagline:
@@ -28,11 +44,25 @@ export const ROOMS_DATA: RoomItem[] = [
     sizePlaceholder: "Suite",
     occupancyPlaceholder: "2–3 Guests",
     amenities: [
-      "Spacious Living & Lounge Area",
-      "Warm Ivory & Gold Interiors",
-      "Attentive Guest Care",
+      "Free Wi-Fi",
+      "Wardrobe (Almirah)",
+      "Dressing Mirror",
+      "Geyser",
+      "Air Conditioning",
+      "Room Service",
+      "Double Bed",
     ],
     imageUrl: "/images/ashutosh-deluxe-room.webp",
     imageAlt: "Deluxe Room at Hotel Ashutosh",
+    galleryImages: [
+      {
+        src: "/images/ashutosh-deluxe-room.webp",
+        alt: "Deluxe Room bedroom at Hotel Ashutosh",
+      },
+      {
+        src: "/images/ashutosh-classic-room-2.webp",
+        alt: "Deluxe Room interior and wardrobe view at Hotel Ashutosh",
+      },
+    ],
   },
 ];

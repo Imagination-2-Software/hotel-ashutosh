@@ -5,6 +5,7 @@ export interface NavLink {
 
 export interface RoomItem {
   id: string;
+  slug: string;
   name: string;
   category: string;
   tagline: string;
@@ -14,6 +15,10 @@ export interface RoomItem {
   amenities: string[];
   imageUrl: string;
   imageAlt: string;
+  galleryImages: {
+    src: string;
+    alt: string;
+  }[];
 }
 
 export interface DiningHighlight {

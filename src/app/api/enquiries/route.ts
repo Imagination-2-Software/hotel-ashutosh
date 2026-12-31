@@ -47,6 +47,8 @@ export async function POST(request: Request) {
       preferred_suite: parsed.data.preferred_suite,
       check_in: parsed.data.check_in,
       check_out: parsed.data.check_out,
+      guest_count: parsed.data.guest_count,
+      additional_requirements: parsed.data.additional_requirements,
       status: "NEW",
     });
 

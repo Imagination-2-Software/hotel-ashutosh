@@ -16,6 +16,7 @@ import {
   EnquiryRecord,
   EnquiryStatus,
 } from "@/lib/validators/enquiry";
+import type { TestimonialRecord } from "@/lib/validators/testimonial";
 import { Logo } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
 
@@ -59,9 +60,27 @@ export default function AdminDashboardPage() {
   const [statusDraft, setStatusDraft] = useState<EnquiryStatus>("NEW");
   const [saving, setSaving] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<"enquiries" | "settings">(
-    "enquiries"
-  );
+  const [activeTab, setActiveTab] = useState<
+    "enquiries" | "settings" | "reviews"
+  >("enquiries");
+  const [reviews, setReviews] = useState<TestimonialRecord[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [reviewForm, setReviewForm] = useState<{
+    id: string | null;
+    guest_name: string;
+    review_text: string;
+    is_published: boolean;
+  }>({
+    id: null,
+    guest_name: "",
+    review_text: "",
+    is_published: false,
+  });
+  const [reviewSaving, setReviewSaving] = useState(false);
+  const [reviewFeedback, setReviewFeedback] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
   const [settingsForm, setSettingsForm] = useState({
     address: "",
     phone: "",
@@ -131,6 +150,131 @@ export default function AdminDashboardPage() {
       setSettingsLoading(false);
     }
   }, [router]);
+
+  const fetchReviews = useCallback(async () => {
+    setReviewsLoading(true);
+    try {
+      const res = await fetch("/api/admin/testimonials");
+      if (res.status === 401) {
+        router.push("/admin/login");
+        return;
+      }
+      const data = await res.json();
+      if (res.ok && Array.isArray(data.testimonials)) {
+        setReviews(data.testimonials);
+      }
+    } catch {
+      // Ignore transient network errors
+    } finally {
+      setReviewsLoading(false);
+    }
+  }, [router]);
+
+  const openReviewsTab = () => {
+    setActiveTab("reviews");
+    if (reviews.length === 0) {
+      void fetchReviews();
+    }
+  };
+
+  const handleSaveReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (reviewSaving) return;
+    setReviewSaving(true);
+    setReviewFeedback(null);
+
+    try {
+      const isEdit = Boolean(reviewForm.id);
+      const url = isEdit
+        ? `/api/admin/testimonials/${reviewForm.id}`
+        : "/api/admin/testimonials";
+      const method = isEdit ? "PATCH" : "POST";
+
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          guest_name: reviewForm.guest_name,
+          review_text: reviewForm.review_text,
+          is_published: reviewForm.is_published,
+          ...(isEdit ? {} : { display_order: reviews.length }),
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setReviewFeedback({
+          type: "error",
+          message: data.error ?? "Failed to save guest review.",
+        });
+        return;
+      }
+
+      setReviewForm({
+        id: null,
+        guest_name: "",
+        review_text: "",
+        is_published: false,
+      });
+      setReviewFeedback({
+        type: "success",
+        message: isEdit
+          ? "Guest review updated."
+          : "Guest review added (unpublished by default).",
+      });
+      await fetchReviews();
+    } catch {
+      setReviewFeedback({
+        type: "error",
+        message: "Network error while saving review.",
+      });
+    } finally {
+      setReviewSaving(false);
+    }
+  };
+
+  const handleTogglePublish = async (item: TestimonialRecord) => {
+    const res = await fetch(`/api/admin/testimonials/${item.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ is_published: !item.is_published }),
+    });
+    if (res.ok) {
+      await fetchReviews();
+    }
+  };
+
+  const handleMoveReview = async (index: number, direction: -1 | 1) => {
+    const targetIndex = index + direction;
+    if (targetIndex < 0 || targetIndex >= reviews.length) return;
+    const current = reviews[index];
+    const swapWith = reviews[targetIndex];
+    if (!current || !swapWith) return;
+
+    await Promise.all([
+      fetch(`/api/admin/testimonials/${current.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ display_order: targetIndex }),
+      }),
+      fetch(`/api/admin/testimonials/${swapWith.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ display_order: index }),
+      }),
+    ]);
+    await fetchReviews();
+  };
+
+  const handleDeleteReview = async (id: string) => {
+    if (!window.confirm("Delete this guest review permanently?")) return;
+    const res = await fetch(`/api/admin/testimonials/${id}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      await fetchReviews();
+    }
+  };
 
   const openSettingsTab = () => {
     setActiveTab("settings");
@@ -272,9 +416,231 @@ export default function AdminDashboardPage() {
           >
             Hotel Settings
           </button>
+          <button
+            type="button"
+            onClick={openReviewsTab}
+            className={`pb-3 text-xs uppercase tracking-[0.22em] font-semibold border-b-2 transition-colors cursor-pointer ${
+              activeTab === "reviews"
+                ? "border-gold text-wood-dark"
+                : "border-transparent text-wood-medium hover:text-wood-dark"
+            }`}
+          >
+            Guest Reviews
+          </button>
         </div>
 
-        {activeTab === "settings" ? (
+        {activeTab === "reviews" ? (
+          <section className="space-y-8">
+            <div className="border-b border-sand pb-4">
+              <h1 className="font-serif text-3xl sm:text-4xl font-medium text-wood-dark">
+                Guest Reviews
+              </h1>
+              <p className="text-sm text-wood-medium mt-1">
+                Manage guest testimonials. New reviews remain unpublished by
+                default until you publish them.
+              </p>
+            </div>
+
+            {reviewFeedback && (
+              <div
+                role="alert"
+                className={`p-3 border text-sm ${
+                  reviewFeedback.type === "success"
+                    ? "bg-green-50 border-green-200 text-green-800"
+                    : "bg-red-50 border-red-200 text-red-800"
+                }`}
+              >
+                {reviewFeedback.message}
+              </div>
+            )}
+
+            <form
+              onSubmit={handleSaveReview}
+              className="max-w-2xl bg-surface border border-sand p-6 space-y-4"
+            >
+              <h2 className="text-xs uppercase tracking-[0.2em] text-gold font-semibold">
+                {reviewForm.id ? "Edit Guest Review" : "Add New Guest Review"}
+              </h2>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="review-guest-name"
+                  className="text-xs uppercase tracking-widest text-wood-medium font-semibold"
+                >
+                  Guest Name
+                </label>
+                <input
+                  id="review-guest-name"
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={100}
+                  value={reviewForm.guest_name}
+                  onChange={(e) =>
+                    setReviewForm((prev) => ({
+                      ...prev,
+                      guest_name: e.target.value,
+                    }))
+                  }
+                  placeholder="e.g. Rajesh Sharma"
+                  className="w-full bg-ivory border border-sand px-3 py-2.5 text-sm text-wood-dark focus:outline-none focus:border-gold"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="review-text"
+                  className="text-xs uppercase tracking-widest text-wood-medium font-semibold"
+                >
+                  Guest Review
+                </label>
+                <textarea
+                  id="review-text"
+                  rows={3}
+                  required
+                  minLength={10}
+                  maxLength={600}
+                  value={reviewForm.review_text}
+                  onChange={(e) =>
+                    setReviewForm((prev) => ({
+                      ...prev,
+                      review_text: e.target.value,
+                    }))
+                  }
+                  placeholder="Write the guest's review..."
+                  className="w-full bg-ivory border border-sand px-3 py-2.5 text-sm text-wood-dark focus:outline-none focus:border-gold resize-y"
+                />
+              </div>
+
+              <label className="inline-flex items-center gap-2 text-sm text-wood-dark cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={reviewForm.is_published}
+                  onChange={(e) =>
+                    setReviewForm((prev) => ({
+                      ...prev,
+                      is_published: e.target.checked,
+                    }))
+                  }
+                  className="accent-gold"
+                />
+                <span>Publish on website</span>
+              </label>
+
+              <div className="flex items-center gap-3 pt-1">
+                <Button type="submit" size="md" disabled={reviewSaving}>
+                  {reviewSaving
+                    ? "Saving..."
+                    : reviewForm.id
+                      ? "Update Review"
+                      : "Add Review"}
+                </Button>
+                {reviewForm.id && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setReviewForm({
+                        id: null,
+                        guest_name: "",
+                        review_text: "",
+                        is_published: false,
+                      })
+                    }
+                    className="px-4 py-2 text-xs uppercase tracking-widest border border-sand text-wood-medium hover:text-wood-dark cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
+            </form>
+
+            <div className="bg-surface border border-sand divide-y divide-sand">
+              {reviewsLoading ? (
+                <p className="p-6 text-sm text-wood-medium">
+                  Loading guest reviews...
+                </p>
+              ) : reviews.length === 0 ? (
+                <p className="p-6 text-sm text-wood-medium">
+                  No guest reviews yet.
+                </p>
+              ) : (
+                reviews.map((item, idx) => (
+                  <div
+                    key={item.id}
+                    className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1.5 max-w-2xl">
+                      <div className="flex items-center gap-3">
+                        <span className="font-medium text-wood-dark text-sm">
+                          {item.guest_name}
+                        </span>
+                        <span
+                          className={`text-[11px] uppercase tracking-widest px-2 py-0.5 border ${
+                            item.is_published
+                              ? "bg-gold/15 text-gold border-gold/30"
+                              : "bg-ivory text-wood-medium border-sand"
+                          }`}
+                        >
+                          {item.is_published ? "Published" : "Unpublished"}
+                        </span>
+                      </div>
+                      <p className="text-sm text-wood-medium">
+                        &ldquo;{item.review_text}&rdquo;
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => void handleMoveReview(idx, -1)}
+                        disabled={idx === 0}
+                        className="px-2.5 py-1.5 text-xs border border-sand text-wood-medium hover:border-gold disabled:opacity-40 cursor-pointer"
+                      >
+                        Up
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleMoveReview(idx, 1)}
+                        disabled={idx === reviews.length - 1}
+                        className="px-2.5 py-1.5 text-xs border border-sand text-wood-medium hover:border-gold disabled:opacity-40 cursor-pointer"
+                      >
+                        Down
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleTogglePublish(item)}
+                        className="px-3 py-1.5 text-xs uppercase tracking-widest border border-gold text-wood-dark hover:bg-gold hover:text-white transition-colors cursor-pointer"
+                      >
+                        {item.is_published ? "Unpublish" : "Publish"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setReviewForm({
+                            id: item.id,
+                            guest_name: item.guest_name,
+                            review_text: item.review_text,
+                            is_published: item.is_published,
+                          })
+                        }
+                        className="px-3 py-1.5 text-xs uppercase tracking-widest border border-sand text-wood-dark hover:border-gold cursor-pointer"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteReview(item.id)}
+                        className="px-3 py-1.5 text-xs uppercase tracking-widest border border-red-200 text-red-700 hover:bg-red-50 cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+        ) : activeTab === "settings" ? (
           <section className="max-w-2xl space-y-6">
             <div className="border-b border-sand pb-4">
               <h1 className="font-serif text-3xl sm:text-4xl font-medium text-wood-dark">
@@ -479,6 +845,7 @@ export default function AdminDashboardPage() {
                 <th className="py-3 px-4 font-semibold">Guest Name</th>
                 <th className="py-3 px-4 font-semibold">Phone</th>
                 <th className="py-3 px-4 font-semibold">Preferred Suite</th>
+                <th className="py-3 px-4 font-semibold">Guests</th>
                 <th className="py-3 px-4 font-semibold">Check-in</th>
                 <th className="py-3 px-4 font-semibold">Check-out</th>
                 <th className="py-3 px-4 font-semibold">Enquiry Date</th>
@@ -492,7 +859,7 @@ export default function AdminDashboardPage() {
               {loading ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="py-10 text-center text-wood-medium"
                   >
                     Loading enquiries...
@@ -501,7 +868,7 @@ export default function AdminDashboardPage() {
               ) : enquiries.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="py-10 text-center text-wood-medium"
                   >
                     No enquiries found.
@@ -524,6 +891,9 @@ export default function AdminDashboardPage() {
                     </td>
                     <td className="py-3 px-4 text-wood-medium">
                       {item.preferred_suite}
+                    </td>
+                    <td className="py-3 px-4 text-wood-medium">
+                      {item.guest_count ?? "Not specified"}
                     </td>
                     <td className="py-3 px-4 text-wood-medium">
                       {item.check_in}
@@ -636,12 +1006,22 @@ export default function AdminDashboardPage() {
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
+                  <dt className="text-wood-medium">Number of Guests</dt>
+                  <dd>{selectedEnquiry.guest_count ?? "Not specified"}</dd>
+                </div>
+                <div className="flex justify-between gap-4">
                   <dt className="text-wood-medium">Check-in</dt>
                   <dd>{selectedEnquiry.check_in}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="text-wood-medium">Check-out</dt>
                   <dd>{selectedEnquiry.check_out}</dd>
+                </div>
+                <div className="space-y-1">
+                  <dt className="text-wood-medium">Additional Requirements</dt>
+                  <dd className="text-wood-dark">
+                    {selectedEnquiry.additional_requirements || "Not specified"}
+                  </dd>
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="text-wood-medium">Enquiry Date</dt>

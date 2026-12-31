@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Users, Minus, Plus } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { HOTEL_BRAND } from "@/data/navigation";
@@ -11,11 +11,19 @@ import { Button } from "@/components/ui/Button";
 export default function BookingPage() {
   const [fullName, setFullName] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [preferredSuite, setPreferredSuite] = useState(
-    ROOMS_DATA[0]?.name ?? ""
-  );
+  const [preferredSuite, setPreferredSuite] = useState(() => {
+    if (typeof window !== "undefined") {
+      const roomParam = new URLSearchParams(window.location.search).get("room");
+      if (roomParam && ROOMS_DATA.some((r) => r.name === roomParam)) {
+        return roomParam;
+      }
+    }
+    return ROOMS_DATA[0]?.name ?? "";
+  });
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
+  const [guestCount, setGuestCount] = useState(2);
+  const [additionalRequirements, setAdditionalRequirements] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
@@ -37,6 +45,8 @@ export default function BookingPage() {
           preferred_suite: preferredSuite,
           check_in: checkIn,
           check_out: checkOut,
+          guest_count: guestCount,
+          additional_requirements: additionalRequirements,
         }),
       });
 
@@ -190,6 +200,60 @@ export default function BookingPage() {
                       className="w-full bg-ivory border border-sand px-3 py-2.5 text-sm text-wood-dark focus:outline-none focus:border-gold"
                     />
                   </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label
+                    htmlFor="book-guests"
+                    className="text-xs uppercase tracking-widest text-wood-medium font-semibold flex items-center gap-1.5"
+                  >
+                    <Users className="w-3.5 h-3.5 text-gold" />
+                    <span>Number of Guests</span>
+                  </label>
+                  <div className="flex items-center justify-between bg-ivory border border-sand px-3 py-2">
+                    <button
+                      type="button"
+                      onClick={() => setGuestCount((c) => Math.max(1, c - 1))}
+                      disabled={guestCount <= 1}
+                      aria-label="Decrease number of guests"
+                      className="p-1.5 text-wood-dark hover:text-gold disabled:opacity-40 cursor-pointer"
+                    >
+                      <Minus className="w-4 h-4" />
+                    </button>
+                    <span
+                      id="book-guests"
+                      className="text-sm font-medium text-wood-dark"
+                    >
+                      {guestCount} {guestCount === 1 ? "Guest" : "Guests"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setGuestCount((c) => Math.min(20, c + 1))}
+                      disabled={guestCount >= 20}
+                      aria-label="Increase number of guests"
+                      className="p-1.5 text-wood-dark hover:text-gold disabled:opacity-40 cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label
+                    htmlFor="book-requirements"
+                    className="text-xs uppercase tracking-widest text-wood-medium font-semibold"
+                  >
+                    Additional Requirements (Optional)
+                  </label>
+                  <textarea
+                    id="book-requirements"
+                    rows={3}
+                    maxLength={500}
+                    value={additionalRequirements}
+                    onChange={(e) => setAdditionalRequirements(e.target.value)}
+                    placeholder="Extra bedding, early check-in, special requests, etc."
+                    className="w-full bg-ivory border border-sand px-3 py-2.5 text-sm text-wood-dark focus:outline-none focus:border-gold resize-y"
+                  />
                 </div>
 
                 <Button

@@ -17,6 +17,8 @@ export interface EnquiryRecord {
   preferred_suite: string;
   check_in: string;
   check_out: string;
+  guest_count: number | null;
+  additional_requirements: string | null;
   status: EnquiryStatus;
   admin_notes: string | null;
   created_at: string;
@@ -92,6 +94,17 @@ export const createEnquirySchema = z
     check_out: z
       .string()
       .refine(isValidCalendarDate, "Invalid check-out date."),
+    guest_count: z
+      .number()
+      .int("Guest count must be a whole number.")
+      .min(1, "At least 1 guest is required.")
+      .max(20, "Maximum 20 guests allowed."),
+    additional_requirements: z
+      .string()
+      .trim()
+      .max(500, "Additional requirements must be 500 characters or fewer.")
+      .optional()
+      .transform((val) => (val && val.length > 0 ? val : null)),
   })
   .refine((data) => data.check_out > data.check_in, {
     message: "Check-out date must be after check-in date.",
