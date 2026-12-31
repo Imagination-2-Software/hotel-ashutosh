@@ -4,14 +4,6 @@ import { createEnquirySchema } from "@/lib/validators/enquiry";
 
 const MAX_BODY_BYTES = 4096;
 
-function getClientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    return forwarded.split(",")[0]?.trim() || "unknown";
-  }
-  return request.headers.get("x-real-ip")?.trim() || "unknown";
-}
-
 export async function POST(request: Request) {
   try {
     const contentLength = Number(request.headers.get("content-length") ?? "0");
@@ -49,25 +41,6 @@ export async function POST(request: Request) {
     }
 
     const supabase = createAdminClient();
-
-    // Persistent rate limiting via Supabase PostgreSQL (5 enquiries / 15 min per IP)
-    const clientIp = getClientIp(request);
-    const { data: rateData, error: rateError } = await supabase.rpc(
-      "check_enquiry_rate_limit",
-      {
-        p_key: `enquiry:${clientIp}`,
-        p_window_seconds: 900,
-        p_max_requests: 5,
-      }
-    );
-
-    if (!rateError && Array.isArray(rateData) && rateData[0]?.allowed === false) {
-      return NextResponse.json(
-        { error: "Too many enquiries submitted. Please try again later." },
-        { status: 429 }
-      );
-    }
-
     const { error } = await supabase.from("enquiries").insert({
       full_name: parsed.data.full_name,
       phone_number: parsed.data.phone_number,
