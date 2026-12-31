@@ -59,6 +59,22 @@ export default function AdminDashboardPage() {
   const [statusDraft, setStatusDraft] = useState<EnquiryStatus>("NEW");
   const [saving, setSaving] = useState(false);
 
+  const [activeTab, setActiveTab] = useState<"enquiries" | "settings">(
+    "enquiries"
+  );
+  const [settingsForm, setSettingsForm] = useState({
+    address: "",
+    phone: "",
+    email: "",
+    maps_url: "",
+  });
+  const [settingsLoading, setSettingsLoading] = useState(false);
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const [settingsFeedback, setSettingsFeedback] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
+
   const fetchEnquiries = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -96,6 +112,73 @@ export default function AdminDashboardPage() {
     }, 0);
     return () => clearTimeout(timer);
   }, [fetchEnquiries]);
+
+  const fetchSettings = useCallback(async () => {
+    setSettingsLoading(true);
+    try {
+      const res = await fetch("/api/admin/contact-settings");
+      if (res.status === 401) {
+        router.push("/admin/login");
+        return;
+      }
+      const data = await res.json();
+      if (res.ok && data.settings) {
+        setSettingsForm(data.settings);
+      }
+    } catch {
+      // Keep current form values if network fails
+    } finally {
+      setSettingsLoading(false);
+    }
+  }, [router]);
+
+  const openSettingsTab = () => {
+    setActiveTab("settings");
+    if (!settingsForm.address) {
+      void fetchSettings();
+    }
+  };
+
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (settingsSaving) return;
+    setSettingsSaving(true);
+    setSettingsFeedback(null);
+
+    try {
+      const res = await fetch("/api/admin/contact-settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settingsForm),
+      });
+      if (res.status === 401) {
+        router.push("/admin/login");
+        return;
+      }
+      const data = await res.json();
+      if (!res.ok) {
+        setSettingsFeedback({
+          type: "error",
+          message: data.error ?? "Failed to save hotel settings.",
+        });
+        return;
+      }
+      if (data.settings) {
+        setSettingsForm(data.settings);
+      }
+      setSettingsFeedback({
+        type: "success",
+        message: "Hotel contact settings saved successfully.",
+      });
+    } catch {
+      setSettingsFeedback({
+        type: "error",
+        message: "Network error while saving settings.",
+      });
+    } finally {
+      setSettingsSaving(false);
+    }
+  };
 
   const handleLogout = async () => {
     const supabase = createClient();
@@ -165,6 +248,165 @@ export default function AdminDashboardPage() {
       </header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+        {/* Section Tabs */}
+        <div className="flex items-center gap-6 border-b border-sand">
+          <button
+            type="button"
+            onClick={() => setActiveTab("enquiries")}
+            className={`pb-3 text-xs uppercase tracking-[0.22em] font-semibold border-b-2 transition-colors cursor-pointer ${
+              activeTab === "enquiries"
+                ? "border-gold text-wood-dark"
+                : "border-transparent text-wood-medium hover:text-wood-dark"
+            }`}
+          >
+            Enquiries
+          </button>
+          <button
+            type="button"
+            onClick={openSettingsTab}
+            className={`pb-3 text-xs uppercase tracking-[0.22em] font-semibold border-b-2 transition-colors cursor-pointer ${
+              activeTab === "settings"
+                ? "border-gold text-wood-dark"
+                : "border-transparent text-wood-medium hover:text-wood-dark"
+            }`}
+          >
+            Hotel Settings
+          </button>
+        </div>
+
+        {activeTab === "settings" ? (
+          <section className="max-w-2xl space-y-6">
+            <div className="border-b border-sand pb-4">
+              <h1 className="font-serif text-3xl sm:text-4xl font-medium text-wood-dark">
+                Hotel Settings
+              </h1>
+              <p className="text-sm text-wood-medium mt-1">
+                Update public hotel contact details displayed across the website.
+              </p>
+            </div>
+
+            {settingsFeedback && (
+              <div
+                role="alert"
+                className={`p-3 border text-sm ${
+                  settingsFeedback.type === "success"
+                    ? "bg-green-50 border-green-200 text-green-800"
+                    : "bg-red-50 border-red-200 text-red-800"
+                }`}
+              >
+                {settingsFeedback.message}
+              </div>
+            )}
+
+            <form
+              onSubmit={handleSaveSettings}
+              className="bg-surface border border-sand p-6 sm:p-8 space-y-5"
+            >
+              <div className="space-y-1">
+                <label
+                  htmlFor="hotel-address"
+                  className="text-xs uppercase tracking-widest text-wood-medium font-semibold"
+                >
+                  Hotel Address
+                </label>
+                <input
+                  id="hotel-address"
+                  type="text"
+                  required
+                  disabled={settingsLoading}
+                  value={settingsForm.address}
+                  onChange={(e) =>
+                    setSettingsForm((prev) => ({
+                      ...prev,
+                      address: e.target.value,
+                    }))
+                  }
+                  className="w-full bg-ivory border border-sand px-3 py-2.5 text-sm text-wood-dark focus:outline-none focus:border-gold"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="hotel-phone"
+                  className="text-xs uppercase tracking-widest text-wood-medium font-semibold"
+                >
+                  Contact Number
+                </label>
+                <input
+                  id="hotel-phone"
+                  type="text"
+                  required
+                  disabled={settingsLoading}
+                  value={settingsForm.phone}
+                  onChange={(e) =>
+                    setSettingsForm((prev) => ({
+                      ...prev,
+                      phone: e.target.value,
+                    }))
+                  }
+                  className="w-full bg-ivory border border-sand px-3 py-2.5 text-sm text-wood-dark focus:outline-none focus:border-gold"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="hotel-email"
+                  className="text-xs uppercase tracking-widest text-wood-medium font-semibold"
+                >
+                  Email Address
+                </label>
+                <input
+                  id="hotel-email"
+                  type="email"
+                  required
+                  disabled={settingsLoading}
+                  value={settingsForm.email}
+                  onChange={(e) =>
+                    setSettingsForm((prev) => ({
+                      ...prev,
+                      email: e.target.value,
+                    }))
+                  }
+                  className="w-full bg-ivory border border-sand px-3 py-2.5 text-sm text-wood-dark focus:outline-none focus:border-gold"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label
+                  htmlFor="hotel-maps-url"
+                  className="text-xs uppercase tracking-widest text-wood-medium font-semibold"
+                >
+                  Google Maps Location Link
+                </label>
+                <input
+                  id="hotel-maps-url"
+                  type="url"
+                  required
+                  disabled={settingsLoading}
+                  value={settingsForm.maps_url}
+                  onChange={(e) =>
+                    setSettingsForm((prev) => ({
+                      ...prev,
+                      maps_url: e.target.value,
+                    }))
+                  }
+                  className="w-full bg-ivory border border-sand px-3 py-2.5 text-sm text-wood-dark focus:outline-none focus:border-gold"
+                />
+              </div>
+
+              <div className="pt-2">
+                <Button
+                  type="submit"
+                  size="md"
+                  disabled={settingsLoading || settingsSaving}
+                >
+                  {settingsSaving ? "Saving..." : "Save Changes"}
+                </Button>
+              </div>
+            </form>
+          </section>
+        ) : (
+          <>
         {/* Heading & Compact Summary Line */}
         <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 border-b border-sand pb-4">
           <h1 className="font-serif text-3xl sm:text-4xl font-medium text-wood-dark">
@@ -343,6 +585,8 @@ export default function AdminDashboardPage() {
             </button>
           </div>
         </div>
+          </>
+        )}
       </main>
 
       {/* Clean Side Panel for Enquiry Details */}

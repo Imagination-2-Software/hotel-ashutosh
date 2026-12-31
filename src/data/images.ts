@@ -52,6 +52,12 @@ export const HOTEL_IMAGES = {
       alt: "Heritage balcony with wooden window and potted plant at Hotel Ashutosh",
       label: "Heritage Balcony",
     },
+    {
+      id: "gal-7",
+      src: "https://res.cloudinary.com/twdvkvpr/image/upload/v1798700174/IMG_20261230_145703.jpg",
+      alt: "Hotel Ashutosh gallery view",
+      label: "Hotel Ashutosh",
+    },
   ],
   storytelling: [
     {

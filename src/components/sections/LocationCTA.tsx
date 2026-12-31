@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { MapPin, ArrowRight } from "lucide-react";
 import { HOTEL_BRAND } from "@/data/navigation";
 import { Button } from "@/components/ui/Button";
@@ -7,6 +10,20 @@ interface LocationCTAProps {
 }
 
 export function LocationCTA({ onOpenBooking }: LocationCTAProps) {
+  const [address, setAddress] = useState(HOTEL_BRAND.location);
+  const [mapsUrl, setMapsUrl] = useState(
+    "https://maps.google.com/?q=Hotel+Ashutosh+Varanasi"
+  );
+
+  useEffect(() => {
+    fetch("/api/contact-settings")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.settings?.address) setAddress(data.settings.address);
+        if (data?.settings?.maps_url) setMapsUrl(data.settings.maps_url);
+      })
+      .catch(() => {});
+  }, []);
   return (
     <section className="py-20 md:py-24 bg-ivory border-t border-sand">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
@@ -21,10 +38,15 @@ export function LocationCTA({ onOpenBooking }: LocationCTAProps) {
           discovery, or a quiet retreat, our team at {HOTEL_BRAND.name} is
           honored to welcome you.
         </p>
-        <div className="inline-flex items-center justify-center gap-2 text-xs sm:text-sm text-wood-medium bg-beige/70 border border-sand px-4 py-2.5">
+        <a
+          href={mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 text-xs sm:text-sm text-wood-medium bg-beige/70 border border-sand px-4 py-2.5 hover:border-gold hover:text-gold transition-colors"
+        >
           <MapPin className="w-4 h-4 text-gold shrink-0" />
-          <span>{HOTEL_BRAND.location}</span>
-        </div>
+          <span>{address}</span>
+        </a>
         <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
           <Button size="lg" onClick={onOpenBooking}>
             Reserve Your Stay

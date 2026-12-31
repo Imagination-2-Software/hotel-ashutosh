@@ -1,9 +1,32 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import { HOTEL_BRAND, NAV_LINKS } from "@/data/navigation";
 import { Logo } from "@/components/ui/Logo";
 
 export function Footer() {
+  const [contact, setContact] = useState({
+    address: HOTEL_BRAND.location,
+    phone: HOTEL_BRAND.phone,
+    email: HOTEL_BRAND.email,
+    maps_url: "https://maps.google.com/?q=Hotel+Ashutosh+Varanasi",
+  });
+
+  useEffect(() => {
+    fetch("/api/contact-settings")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.settings) {
+          setContact(data.settings);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const phoneHref = `tel:${contact.phone.replace(/\s+/g, "")}`;
+  const emailHref = `mailto:${contact.email}`;
   return (
     <footer
       id="contact"
@@ -47,24 +70,31 @@ export function Footer() {
             <ul className="space-y-3 text-sm text-wood-medium">
               <li className="flex items-start gap-3">
                 <MapPin className="w-4 h-4 text-gold shrink-0 mt-1" />
-                <span>{HOTEL_BRAND.location}</span>
+                <a
+                  href={contact.maps_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-gold transition-colors"
+                >
+                  {contact.address}
+                </a>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-gold shrink-0" />
                 <a
-                  href={HOTEL_BRAND.phoneHref}
+                  href={phoneHref}
                   className="hover:text-gold transition-colors"
                 >
-                  {HOTEL_BRAND.phone}
+                  {contact.phone}
                 </a>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-gold shrink-0" />
                 <a
-                  href={HOTEL_BRAND.emailHref}
+                  href={emailHref}
                   className="hover:text-gold transition-colors"
                 >
-                  {HOTEL_BRAND.email}
+                  {contact.email}
                 </a>
               </li>
             </ul>
@@ -92,7 +122,7 @@ export function Footer() {
             &copy; {new Date().getFullYear()} {HOTEL_BRAND.name}. All rights
             reserved.
           </p>
-          <p>{HOTEL_BRAND.location}</p>
+          <p>{contact.address}</p>
         </div>
       </div>
     </footer>

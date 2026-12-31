@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { ENQUIRY_STATUSES } from "@/lib/validators/enquiry";
+import {
+  ENQUIRY_STATUSES,
+  dateFilterSchema,
+} from "@/lib/validators/enquiry";
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -45,16 +48,25 @@ export async function GET(request: Request) {
     }
 
     if (date) {
-      query = query.gte("created_at", `${date}T00:00:00.000Z`).lte(
-        "created_at",
-        `${date}T23:59:59.999Z`
-      );
+      const parsedDate = dateFilterSchema.safeParse(date);
+      if (!parsedDate.success) {
+        return NextResponse.json(
+          { error: "Invalid date filter." },
+          { status: 400 }
+        );
+      }
+      query = query
+        .gte("created_at", `${parsedDate.data}T00:00:00.000Z`)
+        .lte("created_at", `${parsedDate.data}T23:59:59.999Z`);
     }
 
     if (search) {
-      query = query.or(
-        `full_name.ilike.%${search}%,phone_number.ilike.%${search}%`
-      );
+      const sanitizedSearch = search.replace(/[,().*%\\]/g, "").slice(0, 100);
+      if (sanitizedSearch) {
+        query = query.or(
+          `full_name.ilike.%${sanitizedSearch}%,phone_number.ilike.%${sanitizedSearch}%`
+        );
+      }
     }
 
     const { data, count, error } = await query;

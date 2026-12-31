@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { updateEnquirySchema } from "@/lib/validators/enquiry";
+import { updateEnquirySchema, uuidSchema } from "@/lib/validators/enquiry";
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -24,6 +24,12 @@ export async function PATCH(
     }
 
     const { id } = await context.params;
+    if (!uuidSchema.safeParse(id).success) {
+      return NextResponse.json(
+        { error: "Invalid enquiry ID." },
+        { status: 400 }
+      );
+    }
     const body = await request.json();
     const parsed = updateEnquirySchema.safeParse(body);
 
@@ -69,6 +75,12 @@ export async function DELETE(
     }
 
     const { id } = await context.params;
+    if (!uuidSchema.safeParse(id).success) {
+      return NextResponse.json(
+        { error: "Invalid enquiry ID." },
+        { status: 400 }
+      );
+    }
     const supabase = createAdminClient();
     const { error } = await supabase.from("enquiries").delete().eq("id", id);
 

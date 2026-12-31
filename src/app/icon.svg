@@ -1,0 +1,22 @@
+<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path
+    d="M10 38V22C10 14.268 16.268 8 24 8C31.732 8 38 14.268 38 22V38"
+    stroke="#B89550"
+    stroke-width="3"
+    stroke-linecap="round"
+  />
+  <path
+    d="M15 38V23C15 18.0294 19.0294 14 24 14C28.9706 14 33 18.0294 33 23V38"
+    stroke="#B89550"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-opacity="0.75"
+  />
+  <path
+    d="M8 38C12 35.5 16 35.5 20 38C24 40.5 28 40.5 32 38C36 35.5 38 35.5 40 37"
+    stroke="#B89550"
+    stroke-width="3"
+    stroke-linecap="round"
+  />
+  <circle cx="24" cy="4.5" r="2.2" fill="#B89550" />
+</svg>

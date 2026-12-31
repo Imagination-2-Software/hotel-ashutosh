@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ROOMS_DATA } from "@/data/rooms";
 
 export const ENQUIRY_STATUSES = [
   "NEW",
@@ -37,6 +38,31 @@ export function normalizeIndianPhone(raw: string): string {
   return raw.trim();
 }
 
+const VALID_ROOM_NAMES = ROOMS_DATA.map((room) => room.name);
+
+function isValidCalendarDate(dateStr: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+  const [year, month, day] = dateStr.split("-").map(Number);
+  const d = new Date(Date.UTC(year, month - 1, day));
+  return (
+    d.getUTCFullYear() === year &&
+    d.getUTCMonth() === month - 1 &&
+    d.getUTCDate() === day
+  );
+}
+
+function getTodayDateString(): string {
+  // Use IST (UTC+5:30) for Hotel Ashutosh in Varanasi
+  const now = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  return now.toISOString().slice(0, 10);
+}
+
+export const uuidSchema = z.string().uuid("Invalid enquiry ID.");
+
+export const dateFilterSchema = z
+  .string()
+  .refine(isValidCalendarDate, "Invalid date filter.");
+
 export const createEnquirySchema = z
   .object({
     full_name: z
@@ -54,18 +80,30 @@ export const createEnquirySchema = z
     preferred_suite: z
       .string()
       .trim()
-      .min(1, "Please select a preferred suite."),
-    check_in: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid check-in date."),
+      .refine((val) => VALID_ROOM_NAMES.includes(val), {
+        message: "Please select a valid room.",
+      }),
+    check_in: z
+      .string()
+      .refine(isValidCalendarDate, "Invalid check-in date.")
+      .refine((val) => val >= getTodayDateString(), {
+        message: "Check-in date cannot be in the past.",
+      }),
     check_out: z
       .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid check-out date."),
+      .refine(isValidCalendarDate, "Invalid check-out date."),
   })
-  .refine((data) => new Date(data.check_out) > new Date(data.check_in), {
+  .refine((data) => data.check_out > data.check_in, {
     message: "Check-out date must be after check-in date.",
     path: ["check_out"],
   });
 
-export const updateEnquirySchema = z.object({
-  status: z.enum(ENQUIRY_STATUSES).optional(),
-  admin_notes: z.string().max(2000).nullable().optional(),
-});
+export const updateEnquirySchema = z
+  .object({
+    status: z.enum(ENQUIRY_STATUSES).optional(),
+    admin_notes: z.string().max(2000).nullable().optional(),
+  })
+  .refine(
+    (data) => data.status !== undefined || data.admin_notes !== undefined,
+    { message: "At least one field must be provided." }
+  );
