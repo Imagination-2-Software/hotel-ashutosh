@@ -59,7 +59,7 @@ export default function NearbyPlacesPage() {
             />
             <p className="text-sm sm:text-base text-wood-medium leading-relaxed">
               Discover the temples, sacred places and vibrant streets of Kashi,
-              all within reach of Hotel Ashutosh.
+              all within reach of Hotel Aashutosh.
             </p>
           </div>
         </section>

@@ -135,7 +135,7 @@ export function HeroSection() {
 
         <p className="hero-reveal font-serif text-lg sm:text-xl text-ivory/90 max-w-2xl mx-auto leading-relaxed">
           Discover the timeless beauty of Kashi and experience thoughtful
-          hospitality at Hotel Ashutosh.
+          hospitality at Hotel Aashutosh.
         </p>
 
         <div className="hero-reveal pt-3">

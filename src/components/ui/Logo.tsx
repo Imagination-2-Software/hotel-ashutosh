@@ -57,7 +57,7 @@ export function Logo({
   return (
     <Link
       href="/"
-      aria-label="Hotel Ashutosh Home"
+      aria-label="Hotel Aashutosh Home"
       className={`inline-flex items-center gap-3 group focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold ${className}`}
     >
       <LogoIcon light={light} className="w-9 h-9 sm:w-10 sm:h-10 shrink-0" />
@@ -68,7 +68,7 @@ export function Logo({
               light ? "text-ivory" : "text-wood-dark"
             }`}
           >
-            HOTEL ASHUTOSH
+            HOTEL AASHUTOSH
           </span>
           <span className="text-[9px] uppercase tracking-[0.32em] text-gold mt-1.5">
             Varanasi

@@ -54,7 +54,7 @@ function isValidCalendarDate(dateStr: string): boolean {
 }
 
 function getTodayDateString(): string {
-  // Use IST (UTC+5:30) for Hotel Ashutosh in Varanasi
+  // Use IST (UTC+5:30) for Hotel Aashutosh in Varanasi
   const now = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
   return now.toISOString().slice(0, 10);
 }

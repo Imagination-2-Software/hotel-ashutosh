@@ -1,7 +1,7 @@
 import { NavLink } from "@/types/hotel";
 
 export const HOTEL_BRAND = {
-  name: "HOTEL ASHUTOSH",
+  name: "HOTEL AASHUTOSH",
   tagline: "Experience the Timeless Charm of Kashi.",
   location: "Varanasi, Uttar Pradesh, India",
   phone: "+91 98765 43210",

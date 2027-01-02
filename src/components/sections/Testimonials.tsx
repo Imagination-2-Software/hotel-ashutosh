@@ -127,7 +127,7 @@ export function Testimonials() {
         <SectionHeading
           eyebrow="Guest Reflections"
           title="Words from Our Guests"
-          description="Honest reflections from travelers who stayed with us at Hotel Ashutosh."
+          description="Honest reflections from travelers who stayed with us at Hotel Aashutosh."
         />
 
         {reviews.length > 0 && (

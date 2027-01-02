@@ -17,7 +17,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "HOTEL ASHUTOSH | Experience the Timeless Charm of Kashi",
+  title: "HOTEL AASHUTOSH | Experience the Timeless Charm of Kashi",
   description:
     "A Warm Luxury sanctuary in Varanasi, Uttar Pradesh, inspired by Kashi's sacred heritage and timeless hospitality.",
 };

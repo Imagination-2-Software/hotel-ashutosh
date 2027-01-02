@@ -21,15 +21,15 @@ export const ROOMS_DATA: RoomItem[] = [
       "Double Bed",
     ],
     imageUrl: "/images/ashutosh-room.webp",
-    imageAlt: "Elegant bedroom at Hotel Ashutosh",
+    imageAlt: "Elegant bedroom at Hotel Aashutosh",
     galleryImages: [
       {
         src: "/images/ashutosh-room.webp",
-        alt: "Classic Room bedroom at Hotel Ashutosh",
+        alt: "Classic Room bedroom at Hotel Aashutosh",
       },
       {
         src: "/images/ashutosh-classic-room-3.webp",
-        alt: "Classic Room ambient lighting and attached bath entrance at Hotel Ashutosh",
+        alt: "Classic Room ambient lighting and attached bath entrance at Hotel Aashutosh",
       },
     ],
   },
@@ -53,15 +53,15 @@ export const ROOMS_DATA: RoomItem[] = [
       "Double Bed",
     ],
     imageUrl: "/images/ashutosh-deluxe-room.webp",
-    imageAlt: "Deluxe Room at Hotel Ashutosh",
+    imageAlt: "Deluxe Room at Hotel Aashutosh",
     galleryImages: [
       {
         src: "/images/ashutosh-deluxe-room.webp",
-        alt: "Deluxe Room bedroom at Hotel Ashutosh",
+        alt: "Deluxe Room bedroom at Hotel Aashutosh",
       },
       {
         src: "/images/ashutosh-classic-room-2.webp",
-        alt: "Deluxe Room interior and wardrobe view at Hotel Ashutosh",
+        alt: "Deluxe Room interior and wardrobe view at Hotel Aashutosh",
       },
     ],
   },

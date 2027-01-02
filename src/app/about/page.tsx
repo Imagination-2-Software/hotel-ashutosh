@@ -85,7 +85,7 @@ export default function AboutPage() {
     <>
       <Navbar />
       <main ref={pageRef} className="flex-1 bg-ivory text-wood-dark">
-        {/* Section 1: Welcome to Hotel Ashutosh */}
+        {/* Section 1: Welcome to Hotel Aashutosh */}
         <section className="py-20 md:py-28 bg-ivory text-center">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-6 about-reveal">
             <p className="text-xs font-semibold uppercase tracking-[0.35em] text-gold">
@@ -99,7 +99,7 @@ export default function AboutPage() {
               aria-hidden="true"
             />
             <p className="text-base sm:text-lg text-wood-medium leading-relaxed">
-              Welcome to Hotel Ashutosh, your comfortable stay in the heart of
+              Welcome to Hotel Aashutosh, your comfortable stay in the heart of
               Varanasi. We believe a good hotel is not just about a beautiful
               room, but also about making guests feel at home. Whether
               you&apos;re here with family, visiting the city for work, or
@@ -117,7 +117,7 @@ export default function AboutPage() {
                 <div className="relative aspect-16/11 overflow-hidden border border-sand">
                   <Image
                     src="/images/about-hotel-room.jpg"
-                    alt="Clean, warmly lit hotel bedroom at Hotel Ashutosh"
+                    alt="Clean, warmly lit hotel bedroom at Hotel Aashutosh"
                     fill
                     sizes="(max-width: 1024px) 100vw, 50vw"
                     className="object-cover"
@@ -133,7 +133,7 @@ export default function AboutPage() {
                   A Comfortable Place to Stay
                 </h2>
                 <p className="text-base text-wood-medium leading-relaxed">
-                  At Hotel Ashutosh, we want our guests to feel comfortable from
+                  At Hotel Aashutosh, we want our guests to feel comfortable from
                   the moment they arrive. Our rooms are kept clean and well
                   maintained, and our team is always happy to help whenever
                   needed. Whether you&apos;re visiting with family or
@@ -207,7 +207,7 @@ export default function AboutPage() {
               Hospitality That Feels Like Home
             </h2>
             <p className="text-base sm:text-lg text-wood-medium leading-relaxed">
-              At Hotel Ashutosh, guest care is at the heart of everything we do.
+              At Hotel Aashutosh, guest care is at the heart of everything we do.
               Our team is dedicated to attentive, discreet service—ensuring
               every arrival feels personal and every stay remains comfortable
               and memorable.

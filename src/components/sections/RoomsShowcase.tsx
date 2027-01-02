@@ -32,7 +32,7 @@ export function RoomsShowcase() {
             <div className="relative aspect-16/10 overflow-hidden border border-sand">
               <Image
                 src="/images/ashutosh-room.webp"
-                alt="Elegant bedroom at Hotel Ashutosh"
+                alt="Elegant bedroom at Hotel Aashutosh"
                 fill
                 sizes="(max-width: 1024px) 100vw, 58vw"
                 className="object-cover object-center transition-transform duration-700 hover:scale-[1.03]"

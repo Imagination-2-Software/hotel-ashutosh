@@ -18,7 +18,7 @@ export default function RoomsPage() {
               Rooms &amp; Suites
             </h1>
             <p className="text-sm text-wood-medium">
-              Editable placeholder room showcase for Hotel Ashutosh, Varanasi.
+              Editable placeholder room showcase for Hotel Aashutosh, Varanasi.
             </p>
           </div>
 

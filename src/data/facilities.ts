@@ -12,7 +12,7 @@ export interface FacilityCandidate {
     | "bell";
 }
 
-// Candidate amenities for Hotel Ashutosh (8 items for 4x2 desktop grid).
+// Candidate amenities for Hotel Aashutosh (8 items for 4x2 desktop grid).
 // Confirm actual property availability before publishing live.
 export const FACILITIES_DATA: FacilityCandidate[] = [
   { id: "wifi", name: "Free Wi-Fi", iconName: "wifi" },
