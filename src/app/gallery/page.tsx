@@ -6,8 +6,8 @@ export default function GalleryPage() {
   return (
     <>
       <Navbar />
-      <main className="flex-1 pt-32 md:pt-40">
-        <GallerySection />
+      <main className="flex-1">
+        <GallerySection sectionClassName="pt-8 sm:pt-12 lg:pt-16 pb-20 md:pb-28 bg-ivory" />
       </main>
       <Footer />
     </>
